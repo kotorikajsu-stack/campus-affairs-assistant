@@ -25,7 +25,7 @@
 
 ## 0. 快速体验路径
 
-如果你是第一次打开这个项目，推荐先按下面这条最短路径跑通：
+如果你是第一次打开这个项目，推荐先按下面这条路径跑通主流程。`main` 分支默认使用 Qwen + Milvus：
 
 ```powershell
 cd 校园教务助手
@@ -33,10 +33,9 @@ conda create -n ICSA python=3.12 -y
 conda activate ICSA
 pip install -r requirements.txt
 
-$env:LLM_BACKEND="mock"
-$env:RETRIEVER_BACKEND="local"
+python scripts\refresh_knowledge_base.py
 
-uvicorn app.main:app --reload --port 8001
+uvicorn app.main:app --port 8001
 ```
 
 然后打开：
@@ -45,7 +44,7 @@ uvicorn app.main:app --reload --port 8001
 http://127.0.0.1:8001/ui
 ```
 
-先用 mock 模型和本地检索跑通网页、接口、工作流和 RAG 链路。确认项目能正常运行后，再切换到 Qwen + Milvus 模式。
+第一次向 Qwen 提问时会加载或下载模型，速度会比 mock 模式慢。模型加载完成后，后续同一次服务运行中的回答会更快。
 
 ## 1. 项目能力模块
 
@@ -147,14 +146,22 @@ tesseract --version
 
 ## 4. 启动运行模块
 
-### 4.1 Qwen + Milvus 完整启动
+### 4.1 Qwen + Milvus 默认启动
 
-第一次运行 Qwen 模型时，允许联网下载模型：
+`main` 分支默认就是 Qwen + Milvus。正常情况下，重建本地 Milvus 后直接启动即可：
 
 ```powershell
 cd 校园教务助手
 conda activate ICSA
 
+python scripts\refresh_knowledge_base.py
+
+uvicorn app.main:app --port 8001
+```
+
+如果你想显式指定 Qwen 参数，可以使用：
+
+```powershell
 $env:LLM_BACKEND="qwen"
 $env:RETRIEVER_BACKEND="milvus"
 $env:QWEN_MODEL_NAME="Qwen/Qwen2.5-1.5B-Instruct"

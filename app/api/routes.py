@@ -112,7 +112,7 @@ def build_retriever():
         $env:RETRIEVER_BACKEND="milvus"
     """
 
-    backend = os.getenv("RETRIEVER_BACKEND", "jsonl").lower()
+    backend = os.getenv("RETRIEVER_BACKEND", "milvus").lower()
 
     if backend == "milvus":
         # 只有真正启用 milvus 时才导入 pymilvus 相关代码。
@@ -130,7 +130,7 @@ def build_llm_client():
     当前支持：
 
     1. mock：
-       默认值，不调用真实大模型。
+       不调用真实大模型。
        适合学习 RAG 工程链路、跑测试、做前端演示。
 
     2. qwen：
@@ -143,7 +143,7 @@ def build_llm_client():
         $env:LLM_BACKEND="qwen"
     """
 
-    backend = os.getenv("LLM_BACKEND", "mock").lower()
+    backend = os.getenv("LLM_BACKEND", "qwen").lower()
 
     if backend == "qwen":
         from app.llm.qwen_client import QwenLLMClient
@@ -415,7 +415,7 @@ def build_stream_metadata(final_state: dict[str, Any]) -> dict[str, Any]:
         "retrieved_count": final_state.get("retrieved_count", 0),
         "candidate_count": final_state.get("candidate_count"),
         "reranked_count": final_state.get("reranked_count"),
-        "llm_backend": os.getenv("LLM_BACKEND", "mock").lower(),
+        "llm_backend": os.getenv("LLM_BACKEND", "qwen").lower(),
         "private_analysis_allowed": final_state.get("private_analysis_allowed", False),
         "privacy_sanitized": final_state.get("privacy_sanitized", False),
         "memory_turns": final_state.get("memory_turns", 0),
@@ -426,8 +426,8 @@ def build_stream_metadata(final_state: dict[str, Any]) -> dict[str, Any]:
 def retriever_status():
     """查看当前检索后端和模型后端状态。"""
 
-    backend = os.getenv("RETRIEVER_BACKEND", "jsonl").lower()
-    llm_backend = os.getenv("LLM_BACKEND", "mock").lower()
+    backend = os.getenv("RETRIEVER_BACKEND", "milvus").lower()
+    llm_backend = os.getenv("LLM_BACKEND", "qwen").lower()
     retriever_class = type(retriever).__name__
 
     status = {
